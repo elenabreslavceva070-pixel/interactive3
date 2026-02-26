@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Как налоговые базы могут отличаться</title>
+
+  <style>
+    body {
+      font-family: "Segoe UI", Inter, sans-serif;
+      background: #f5f7fa;
+      padding: 30px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      max-width: 1100px;
+      background: white;
+    }
+
+    th,
+    td {
+      border: 1px solid #dcdcdc;
+      padding: 12px;
+      text-align: left;
+      position: relative;
+    }
+
+    th {
+      background: #95CAFA;
+      font-weight: 600;
+    }
+
+    .correct {
+      background: #B0FFA7 !important;
+    }
+
+    .incorrect {
+      background: #FFC9CC !important;
+    }
+
+    select {
+      width: 100%;
+      padding: 6px;
+      font-family: inherit;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 28px;
+      background: #95CAFA;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    /* ОБНОВЛЁННЫЙ tooltip */
+    .tooltip {
+      display: none;
+      position: fixed;
+      background: #333;
+      color: white;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      width: 260px;
+      z-index: 9999;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h2>Операции, которые могут давать расхождение в налоговых базах</h2>
+
+  <table id="quizTable">
+    <thead>
+      <tr>
+        <th style="width:45%">Операция</th>
+        <th style="width:27%">Учитывают в налоговой базе по НДС</th>
+        <th style="width:28%">Учитывают в налоговой базе по налогу на прибыль</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <button onclick="checkAnswers()">Проверить</button>
+
+  <script>
+    const data = [{
+        operation: "Безвозмездно передали товары",
+        nds: {
+          answer: "Да",
+          hint: "Эту операцию включите в налоговую базу в момент, когда вы передали товары, работы и услуги"
+        },
+        profit: {
+          answer: "Нет",
+          hint: "Эту операцию не включайте в налоговую базу"
+        }
+      },
+      {
+        operation: "Безвозмездно получили товары",
+        nds: {
+          answer: "Нет",
+          hint: "Эту операцию не включайте в налоговую базу"
+        },
+        profit: {
+          answer: "Да",
+          hint: "Эту операцию включите в налоговую базу в момент, когда вы получили товары, работы и услуги"
+        }
+      },
+      {
+        operation: "Списали безнадежно кредиторскую задолженность",
+        nds: {
+          answer: "Нет",
+          hint: "Эту операцию не включайте в налоговую базу"
+        },
+        profit: {
+          answer: "Да",
+          hint: "Эту операцию включите в налоговую базу в момент, когда истек срок исковой давности или задолженность признали безнадежной"
+        }
+      },
+      {
+        operation: "Начислили проценты по денежному займу",
+        nds: {
+          answer: "Нет",
+          hint: "Эту операцию не включайте в налоговую базу"
+        },
+        profit: {
+          answer: "Да",
+          hint: "Эту операции включайте в налоговую базу ежемесячно в последний день месяца"
+        }
+      },
+      {
+        operation: "Выдача товарного займа",
+        nds: {
+          answer: "Да",
+          hint: "Эту операции включайте в налоговую базу в момент отгрузки товарного займа"
+        },
+        profit: {
+          answer: "Нет",
+          hint: "Эту операцию не включайте в налоговую базу"
+        }
+      },
+      {
+        operation: "Выполнение строительно-монтажных работ для собственного потребления",
+        nds: {
+          answer: "Да",
+          hint: "По таким операциям у вас возникает обязанность начислить налог"
+        },
+        profit: {
+          answer: "Нет",
+          hint: "Эту операцию не включайте в налоговую базу"
+        }
+      }
+    ];
+    const tbody = document.querySelector("#quizTable tbody");
+
+    function createSelectCell(correct, hint) {
+      return `
+        <td class="answer-cell" data-correct="${correct}">
+          <select>
+            <option value="">— выберите —</option>
+            <option value="Да">Да</option>
+            <option value="Нет">Нет</option>
+          </select>
+          <div class="tooltip">${hint}</div>
+        </td>
+      `;
+    }
+    data.forEach(item => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${item.operation}</td>
+        ${createSelectCell(item.nds.answer, item.nds.hint)}
+        ${createSelectCell(item.profit.answer, item.profit.hint)}
+      `;
+      tbody.appendChild(row);
+    });
+
+    function checkAnswers() {
+      document.querySelectorAll(".answer-cell").forEach(cell => {
+        const select = cell.querySelector("select");
+        const userAnswer = select.value;
+        const correctAnswer = cell.dataset.correct;
+        cell.classList.remove("correct", "incorrect");
+        if (!userAnswer) return;
+        if (userAnswer === correctAnswer) {
+          cell.classList.add("correct");
+        } else {
+          cell.classList.add("incorrect");
+        }
+      });
+    }
+    /* УМНОЕ позиционирование tooltip */
+    document.addEventListener("mouseover", function(e) {
+      const cell = e.target.closest(".answer-cell.incorrect");
+      if (!cell) return;
+      const tooltip = cell.querySelector(".tooltip");
+      if (!tooltip) return;
+      tooltip.style.display = "block";
+      const rect = cell.getBoundingClientRect();
+      let left = rect.left;
+      let top = rect.top - tooltip.offsetHeight - 8;
+      if (top < 8) {
+        top = rect.bottom + 8;
+      }
+      if (left + 260 > window.innerWidth) {
+        left = window.innerWidth - 270;
+      }
+      tooltip.style.left = left + "px";
+      tooltip.style.top = top + "px";
+    });
+    document.addEventListener("mouseout", function(e) {
+      const cell = e.target.closest(".answer-cell.incorrect");
+      if (!cell) return;
+      const tooltip = cell.querySelector(".tooltip");
+      if (tooltip) tooltip.style.display = "none";
+    });
+  </script>
+
+</body>
+
+</html>
